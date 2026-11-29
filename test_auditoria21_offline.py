@@ -64,7 +64,7 @@ class Audit(unittest.TestCase):
   u=types.SimpleNamespace(effective_user=types.SimpleNamespace(id=7),effective_chat=types.SimpleNamespace(type='private'),effective_message=types.SimpleNamespace(reply_text=noop))
   for order in range(13,23):asyncio.run(ns['abrir_control_desde_registro'](u,types.SimpleNamespace(args=[f'registro_123_{order}'],bot=None)))
   self.assertEqual(calls,list(range(13,22)))
- def test_exit_observed_but_only_entry_cleaned(self):
+ def test_entry_and_exit_cleaned(self):
   events=[];cleaned=[]
   async def observe(*a):events.append('observado')
   async def clean(*a):cleaned.append(True)
@@ -79,5 +79,5 @@ class Audit(unittest.TestCase):
   for entrada in (False,True):
    msg=types.SimpleNamespace(new_chat_members=[1] if entrada else [],left_chat_member=None if entrada else object(),message_id=1,date=datetime.now(timezone.utc))
    asyncio.run(ns['observe'](service,types.SimpleNamespace(effective_chat=chat,message=msg),types.SimpleNamespace(bot=None)))
-  self.assertEqual(len(events),2);self.assertEqual(len(cleaned),1)
+  self.assertEqual(len(events),2);self.assertEqual(len(cleaned),2)
 if __name__=='__main__':unittest.main(verbosity=2)

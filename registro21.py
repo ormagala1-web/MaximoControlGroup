@@ -1,4 +1,4 @@
-"""Registro de 21 grupos y limpieza exclusiva de avisos de ingreso."""
+"""Registro de 21 grupos y limpieza de avisos de ingreso y salida."""
 import asyncio,logging,time
 from telegram.error import BadRequest,Forbidden,RetryAfter,TelegramError
 LOG=logging.getLogger(__name__)
@@ -41,7 +41,7 @@ class Registry21:
      own=await bot.get_chat_member(chat_id=chat.id,user_id=bot.id,read_timeout=8,connect_timeout=5,pool_timeout=5)
      allowed=str(own.status)=='creator' or (str(own.status)=='administrator' and bool(getattr(own,'can_delete_messages',False)))
      with self.welcome.db() as c:c.execute('UPDATE registro_grupos21 SET delete_allowed=?,error=?,checked=? WHERE username=?',(int(allowed),None if allowed else 'Falta permiso para eliminar mensajes',time.time(),group['username'].casefold()))
-     if not allowed:LOG.warning('Avisos de ingreso: falta permiso de borrado en @%s',group['username'])
+     if not allowed:LOG.warning('Avisos de servicio: falta permiso de borrado en @%s',group['username'])
     except RetryAfter as e:
      d=e.retry_after;self.wait_telegram((d.total_seconds() if hasattr(d,'total_seconds') else float(d))+1);break
     except (TelegramError,ValueError):LOG.warning('Registro 21: ID o permiso pendiente de @%s',group['username'])
@@ -56,7 +56,8 @@ class Registry21:
   msg=getattr(update,'message',None)
   if not msg:return
   entrada=bool(getattr(msg,'new_chat_members',None))
-  if not entrada:return
+  salida=getattr(msg,'left_chat_member',None) is not None
+  if not entrada and not salida:return
   with self.welcome.db() as c:c.execute("INSERT OR IGNORE INTO registro_avisos_ingreso(chat_id,message_id,fecha,estado) VALUES(?,?,?,'PENDIENTE')",(chat.id,msg.message_id,msg.date.timestamp()))
   await self.clean(context.bot,chat.id,msg.message_id)
  async def clean(self,bot,chat_id=None,message_id=None):
@@ -80,7 +81,7 @@ class Registry21:
      except Forbidden as e:state='PENDIENTE';delay=300;error=str(e)
      except TelegramError as e:state='PENDIENTE';delay=min(900,10*2**min(row['intentos'],6));error=str(e)
     with self.welcome.db() as c:c.execute('UPDATE registro_avisos_ingreso SET estado=?,error=?,intentos=intentos+1,siguiente=? WHERE chat_id=? AND message_id=?',(state,error,time.time()+delay,row['chat_id'],row['message_id']))
-    if error:LOG.warning('Aviso ingreso pendiente chat=%s msg=%s: %s',row['chat_id'],row['message_id'],error)
+    if error:LOG.warning('Aviso de servicio pendiente chat=%s msg=%s: %s',row['chat_id'],row['message_id'],error)
  async def worker(self,bot):
   while True:
    try:await self.resolve(bot);await self.clean(bot)

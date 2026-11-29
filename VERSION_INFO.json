@@ -1,27 +1,27 @@
 {
   "project": "MaximoControlGroup_bot",
   "telegram_bot": "@MaximoControlGroup_bot",
-  "version": "1.0.20-rc.3",
+  "version": "1.0.20-rc.4",
   "status": "CANDIDATE",
   "base_version": "1.0.19",
   "base_commit": "49aa90476c48211a3226d3dee03bf35187e797d0",
   "timezone": "America/Lima",
-  "updated_at": "30/10/2026",
-  "title": "AUDITORÍA Y MONITOREO REAL 21/21",
-  "live_validation": "PENDING_RC3",
+  "updated_at": "29/11/2026",
+  "title": "LIMPIEZA AUTOMATICA DE AVISOS DE MEMBRESIA 21/21",
+  "live_validation": "PARTIAL_RC4",
   "scope": [
     "Moderación y catálogo actuales de 21 grupos; etiquetas de actividad, publicidad y raíz coherentes.",
     "Monitoreo de 21 grupos con estado independiente del historial original; sin inventar membresías.",
     "Errores de consulta diferenciados de salidas confirmadas.",
-    "Limpieza exclusiva de avisos de ingreso; conservar mensajes de salida e historial."
+    "Limpieza de avisos de ingreso, salida y expulsion; conservar bienvenidas personalizadas e historial."
   ],
-  "revision": 8,
-  "revision_scope": "Corrección de nomenclaturas y monitoreo; conserva datos históricos y controles de 21 grupos ya existentes.",
-  "candidate_base_commit": "cc84ebb",
+  "revision": 9,
+  "revision_scope": "Limpieza de avisos de ingreso, salida y expulsion.",
+  "candidate_base_commit": "17de225",
   "candidate_commit": null,
   "approval_date": null,
-  "approval_note": null,
-  "base_backup": "R035",
-  "candidate_base_version": "1.0.20-rc.2",
-  "validacion_local": "10 pruebas offline aprobadas; prueba SQLite sobre copia del respaldo; Telegram pendiente"
+  "approval_note": "Expulsion verificada en Costa Dorada. Ingreso pendiente en Quinta Avenida.",
+  "base_backup": "R041",
+  "candidate_base_version": "1.0.20-rc.3",
+  "validacion_local": "10 pruebas offline aprobadas."
 }
